@@ -49,7 +49,7 @@ def phase_adder(file_path: str):
         for cds in children if mrna.strand == "+" else children[::-1]:
             cds.frame = cds_phase
             cdss.append(cds)
-            cds_phase = ((len(cds) - cds_phase) + (len(cds) - cds_phase) % 3) % 3
+            cds_phase = (2 * (len(cds) - cds_phase)) % 3
 
     db.delete(db.all_features(featuretype="CDS"))
     db.update(
