@@ -1,9 +1,9 @@
 import sys
 from pathlib import Path
 import tempfile
-from pyexpat import features
-
 import gffutils
+
+__authors__  = ["Jason D. Shao", "Joran Martijn", "Ryo Harada"]
 
 def phase_adder(file_path: str):
     tmp =  tempfile.NamedTemporaryFile(suffix=".db", delete=False)
@@ -43,6 +43,7 @@ def phase_adder(file_path: str):
         cds_phase = 0
 
         children = list(db.children(mrna, featuretype="CDS", order_by="start"))
+
         for cds in children if mrna.strand == "+" else children[::-1]:
             cds.frame = cds_phase
             cdss.append(cds)
@@ -70,11 +71,6 @@ def phase_adder(file_path: str):
     print(f"Updated file can be found at {Path(new_file_path).resolve()}!")
 
 if __name__ == '__main__':
-    sys.argv = [
-        "phase_adder.py",
-        "ST7H_gene_predictions_RevEditViraltag.gff3"
-    ]
-
     if len(sys.argv) > 1:
         phase_adder(sys.argv[1])
     else:
