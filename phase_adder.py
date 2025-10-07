@@ -42,9 +42,6 @@ def phase_adder(file_path: str):
     for mrna in db.all_features(featuretype="mRNA"):
         cds_phase = 0
 
-        # TODO: also do this for exons
-        # TODO: make sure parent-children relations exist
-        # TODO: negative strand? Last exon goes first in children()
         children = list(db.children(mrna, featuretype="CDS", order_by="start"))
         for cds in children if mrna.strand == "+" else children[::-1]:
             cds.frame = cds_phase
