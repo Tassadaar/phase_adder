@@ -1,6 +1,8 @@
 import sys
 from pathlib import Path
 import tempfile
+from pyexpat import features
+
 import gffutils
 
 def phase_adder(file_path: str):
@@ -40,10 +42,14 @@ def phase_adder(file_path: str):
     for mrna in db.all_features(featuretype="mRNA"):
         cds_phase = 0
 
-        for cds in db.children(mrna, featuretype="CDS"):
-            cds.frame = ((cds.start - mrna.start) + int(cds_phase)) % 3
+        # TODO: also do this for exons
+        # TODO: make sure parent-children relations exist
+        # TODO: negative strand? Last exon goes first in children()
+        children = list(db.children(mrna, featuretype="CDS", order_by="start"))
+        for cds in children if mrna.strand == "+" else children[::-1]:
+            cds.frame = cds_phase
             cdss.append(cds)
-            cds_phase = ((cds.end + 1 - mrna.start) + int(cds_phase)) % 3
+            cds_phase = ((len(cds) - cds_phase) + (len(cds) - cds_phase) % 3) % 3
 
     db.delete(db.all_features(featuretype="CDS"))
     db.update(

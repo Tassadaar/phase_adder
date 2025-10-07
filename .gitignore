@@ -1,2 +1,4 @@
 .idea/
 *.gff3
+*.fasta
+*.fai
